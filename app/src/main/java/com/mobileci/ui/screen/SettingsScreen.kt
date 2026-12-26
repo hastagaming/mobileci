@@ -66,10 +66,6 @@ fun SettingsScreen(
         true
     }
 
-    fun postMessage(text: String) {
-        _uiState.update { it.copy(message = text) }
-    }
-
     LaunchedEffect(uiState.message) {
         val message = uiState.message
 

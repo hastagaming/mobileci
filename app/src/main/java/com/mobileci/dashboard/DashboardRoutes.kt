@@ -19,6 +19,7 @@ import io.ktor.server.routing.get
 import io.ktor.server.routing.route
 import io.ktor.server.routing.routing
 import kotlinx.coroutines.flow.first
+import io.ktor.server.application.call
 import kotlinx.html.FlowContent
 import kotlinx.html.a
 import kotlinx.html.body
@@ -186,8 +187,14 @@ class DashboardRoutes(
             }
 
             get("/download/{id}") {
-                val id = call.parameters["id"]?.toLongOrNull()
-                val artifact = id?.let { artifactRepository.getArtifactById(it) }
+                val id: Long? = call.parameters["id"]?.toLongOrNull()
+
+                if (id == null) {
+                    call.respond(HttpStatusCode.BadRequest, "Invalid ID")
+                    return@get
+                }
+
+                val artifact = artifactRepository.getArtifactById(id)
 
                 if (artifact == null) {
                     call.respond(HttpStatusCode.NotFound, "Artifact not found")
@@ -201,7 +208,9 @@ class DashboardRoutes(
                     return@get
                 }
 
-                call.respond(LocalFileContent(file, ContentType.defaultForFile(file)))
+                val type = ContentType.defaultForFile(file)
+
+                call.respond(LocalFileContent(file, type))
             }
 
             get("/favicon.svg") {

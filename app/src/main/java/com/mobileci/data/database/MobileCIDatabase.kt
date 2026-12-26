@@ -16,7 +16,7 @@ import com.mobileci.data.entity.WorkflowEntity
         WorkflowEntity::class
     ],
     version = 1,
-    exportSchema = true
+    exportSchema = false
 )
 @TypeConverters(DatabaseConverters::class)
 abstract class MobileCIDatabase : RoomDatabase() {

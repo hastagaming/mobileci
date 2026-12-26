@@ -54,10 +54,13 @@ class SettingsViewModel @Inject constructor(
         viewModelScope.launch {
             val ok = cacheManager.clearCache(name)
 
-            val text = if (ok) "$name cache cleared" else "Failed to clear $name cache"
+            val text = if (ok) {
+                "$name cache cleared"
+            } else {
+                "Failed to clear $name cache"
+            }
 
-            _uiState.update { it.copy(message = text) }
-
+            postMessage(text)
             refresh()
         }
     }
@@ -66,8 +69,7 @@ class SettingsViewModel @Inject constructor(
         viewModelScope.launch {
             cacheManager.clearAllCaches()
 
-            _uiState.update { it.copy(message = "All caches cleared") }
-
+            postMessage("All caches cleared")
             refresh()
         }
     }
@@ -77,6 +79,10 @@ class SettingsViewModel @Inject constructor(
     fun dashboardUrl(): String = dashboardServer.getUrl()
 
     fun isDashboardRunning(): Boolean = dashboardServer.isRunning
+
+    fun postMessage(text: String) {
+        _uiState.update { it.copy(message = text) }
+    }
 
     fun clearMessage() {
         _uiState.update { it.copy(message = null) }
