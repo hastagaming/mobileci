@@ -1,0 +1,14 @@
+[dashboard]
+port = 8080
+auto_start = false
+
+[git]
+poll_interval_seconds = 30
+
+[build]
+default_workflow_path = ".mobileci/workflow.yml"
+default_max_retries = 0
+keep_log_count = 50
+
+[cache]
+paths = ["~/.gradle/caches", "~/.m2/repository", "~/.cargo/registry", "~/.npm"]

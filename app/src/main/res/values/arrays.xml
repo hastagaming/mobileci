@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string-array name="build_statuses">
+        <item>ALL</item>
+        <item>SUCCESS</item>
+        <item>FAILED</item>
+        <item>RUNNING</item>
+        <item>QUEUED</item>
+        <item>CANCELLED</item>
+    </string-array>
+
+    <string-array name="build_triggers">
+        <item>MANUAL</item>
+        <item>GIT</item>
+        <item>SCHEDULED</item>
+    </string-array>
+
+    <string-array name="artifact_types">
+        <item>ALL</item>
+        <item>APK</item>
+        <item>AAB</item>
+        <item>ZIP</item>
+        <item>JAR</item>
+        <item>AAR</item>
+    </string-array>
+
+    <string-array name="cache_names">
+        <item>Gradle</item>
+        <item>Maven</item>
+        <item>Cargo</item>
+        <item>NPM</item>
+    </string-array>
+</resources>

@@ -1,0 +1,19 @@
+name: Android Build
+
+on:
+  manual:
+  commit:
+
+jobs:
+  build:
+    run: ./gradlew assembleDebug
+    max-retries: 2
+    timeout-minutes: 30
+
+  test:
+    steps:
+      - name: Run Unit Tests
+        run: ./gradlew test
+      - name: Run Lint
+        run: ./gradlew lint
+        continue-on-error: true

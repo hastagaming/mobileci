@@ -1,0 +1,58 @@
+name: Debugging
+
+on:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  debug:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Set up Java
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v6
+        with:
+          gradle-version: "8.7"
+          cache-provider: basic
+
+      - name: Build debug APK
+        shell: bash
+        run: gradle assembleDebug --stacktrace 2>&1 | tee build.log
+
+      - name: Run lint
+        run: gradle lintDebug --stacktrace
+
+      - name: Show error summary
+        if: failure()
+        run: |
+          if [ -f build.log ]; then
+            grep -E -A3 "^e: |error:|What went wrong" build.log \
+              >> "$GITHUB_STEP_SUMMARY" || true
+          fi
+
+      - name: Upload logs and reports
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: debug-reports
+          path: |
+            build.log
+            app/build/reports/
+
+      - name: Upload debug APK
+        uses: actions/upload-artifact@v7
+        with:
+          name: debug-apk
+          path: app/build/outputs/apk/debug/*.apk

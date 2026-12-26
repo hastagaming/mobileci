@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<channels>
+    <channel
+        id="mobileci_build"
+        name="@string/channel_build_name"
+        description="@string/channel_build_desc"
+        importance="high" />
+    <channel
+        id="mobileci_progress"
+        name="@string/channel_progress_name"
+        description="@string/channel_progress_desc"
+        importance="low" />
+    <channel
+        id="mobileci_git"
+        name="@string/channel_git_name"
+        description="@string/channel_git_desc"
+        importance="default" />
+</channels>

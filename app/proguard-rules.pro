@@ -1,0 +1,12 @@
+-keep class io.ktor.** { *; }
+-keep class io.netty.** { *; }
+-keep class org.yaml.snakeyaml.** { *; }
+-keep class com.mobileci.data.entity.** { *; }
+-keep class kotlinx.html.** { *; }
+
+-dontwarn io.netty.**
+-dontwarn io.ktor.**
+-dontwarn org.yaml.snakeyaml.**
+-dontwarn java.lang.management.**
+-dontwarn javax.naming.**
+-dontwarn org.slf4j.**

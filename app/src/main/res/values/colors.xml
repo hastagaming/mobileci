@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="primary">#7C83FF</color>
+    <color name="secondary">#00E5A0</color>
+    <color name="background">#0F0F23</color>
+    <color name="surface">#1A1A3E</color>
+    <color name="card_background">#1E1E3F</color>
+    <color name="border">#2D2D6B</color>
+    <color name="text_primary">#E0E0E0</color>
+    <color name="text_secondary">#9E9E9E</color>
+    <color name="status_success">#69F0AE</color>
+    <color name="status_success_bg">#1B5E20</color>
+    <color name="status_failed">#FF5252</color>
+    <color name="status_failed_bg">#B71C1C</color>
+    <color name="status_running">#40C4FF</color>
+    <color name="status_running_bg">#0D47A1</color>
+    <color name="ic_launcher_background">#1A1A3E</color>
+</resources>

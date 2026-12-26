@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">MobileCI</string>
+    <string name="channel_build_name">Build Status</string>
+    <string name="channel_build_desc">Notifications for build success and failure</string>
+    <string name="channel_progress_name">Build Progress</string>
+    <string name="channel_progress_desc">Ongoing build progress notifications</string>
+    <string name="channel_git_name">Git Monitor</string>
+    <string name="channel_git_desc">Git commit detection notifications</string>
+    <string name="action_install">Install</string>
+    <string name="action_open">Open</string>
+    <string name="action_share">Share</string>
+    <string name="action_view_log">View Log</string>
+    <string name="action_retry">Retry</string>
+    <string name="action_share_log">Share Log</string>
+</resources>

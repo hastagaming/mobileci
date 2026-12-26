@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menu xmlns:android="http://schemas.android.com/apk/res/android">
+    <item
+        android:id="@+id/action_view_log"
+        android:icon="@drawable/ic_logs"
+        android:title="View Log" />
+    <item
+        android:id="@+id/action_retry_build"
+        android:icon="@drawable/ic_retry"
+        android:title="Retry" />
+    <item
+        android:id="@+id/action_share_log"
+        android:icon="@drawable/ic_share"
+        android:title="Share Log" />
+    <item
+        android:id="@+id/action_delete_build"
+        android:title="Delete" />
+</menu>

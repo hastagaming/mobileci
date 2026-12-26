@@ -1,0 +1,78 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag, for example v1.0.0"
+        required: true
+        type: string
+
+permissions:
+  actions: read
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      TAG: ${{ inputs.tag || github.ref_name }}
+
+    steps:
+      - name: Download APK from the previous build
+        run: |
+          RUN_ID=$(gh run list \
+            --workflow build.yml \
+            --commit "$GITHUB_SHA" \
+            --status success \
+            --limit 1 \
+            --json databaseId \
+            --jq '.[0].databaseId')
+
+          if [ -z "$RUN_ID" ] || [ "$RUN_ID" = "null" ]; then
+            echo "No successful build for commit $GITHUB_SHA"
+            exit 1
+          fi
+
+          gh run download "$RUN_ID" \
+            --name release-unsigned \
+            --dir unsigned
+
+      - name: Sign APK
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          TOOLS=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -n 1)
+          KEYSTORE="$RUNNER_TEMP/release.jks"
+
+          echo "$KEYSTORE_BASE64" | base64 -d > "$KEYSTORE"
+
+          "$TOOLS/apksigner" sign \
+            --ks "$KEYSTORE" \
+            --ks-key-alias "$KEY_ALIAS" \
+            --ks-pass env:KEYSTORE_PASSWORD \
+            --key-pass env:KEY_PASSWORD \
+            --out "MobileCI-$TAG.apk" \
+            unsigned/app-release-unsigned.apk
+
+          "$TOOLS/apksigner" verify --print-certs "MobileCI-$TAG.apk"
+
+          sha256sum "MobileCI-$TAG.apk" > "MobileCI-$TAG.apk.sha256"
+
+      - name: Publish GitHub Release
+        run: |
+          gh release create "$TAG" \
+            "MobileCI-$TAG.apk" \
+            "MobileCI-$TAG.apk.sha256" \
+            --target "$GITHUB_SHA" \
+            --title "MobileCI $TAG" \
+            --generate-notes

@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menu xmlns:android="http://schemas.android.com/apk/res/android">
+    <item
+        android:id="@+id/menu_dashboard"
+        android:icon="@drawable/ic_dashboard"
+        android:title="Dashboard" />
+    <item
+        android:id="@+id/menu_projects"
+        android:icon="@drawable/ic_project"
+        android:title="Projects" />
+    <item
+        android:id="@+id/menu_builds"
+        android:icon="@drawable/ic_build"
+        android:title="Builds" />
+    <item
+        android:id="@+id/menu_logs"
+        android:icon="@drawable/ic_logs"
+        android:title="Logs" />
+    <item
+        android:id="@+id/menu_artifacts"
+        android:icon="@drawable/ic_artifact"
+        android:title="Artifacts" />
+    <item
+        android:id="@+id/menu_settings"
+        android:icon="@drawable/ic_settings"
+        android:title="Settings" />
+</menu>
