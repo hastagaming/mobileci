@@ -50,8 +50,6 @@ class LogCollector @Inject constructor(
         logFiles.drop(keepCount).forEach { it.delete() }
     }
 
-    fun getLogsDir(): File = logsDir
-
     suspend fun getAllLogFiles(): List<File> = withContext(Dispatchers.IO) {
         logsDir.listFiles()?.toList() ?: emptyList()
     }
