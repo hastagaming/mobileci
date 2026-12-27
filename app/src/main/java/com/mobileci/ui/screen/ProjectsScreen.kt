@@ -21,6 +21,8 @@ import androidx.navigation.NavController
 import com.mobileci.data.entity.ProjectEntity
 import com.mobileci.ui.theme.*
 import com.mobileci.ui.viewmodel.ProjectsViewModel
+import com.mobileci.project.ProjectLocation
+import com.mobileci.project.ProjectLocations
 
 @Composable
 fun ProjectsScreen(
@@ -310,17 +312,37 @@ fun SmallInfoChip(
 fun AddEditProjectDialog(
     project: ProjectEntity?,
     onDismiss: () -> Unit,
-    onConfirm: (name: String, path: String, description: String, workflowPath: String, gitBranch: String, autoBuild: Boolean) -> Unit
+    onConfirm: (String, String, String, String, String, Boolean) -> Unit
 ) {
     var name by remember { mutableStateOf(project?.name ?: "") }
-    var path by remember { mutableStateOf(project?.path ?: "") }
+    var customPath by remember { mutableStateOf(project?.path ?: "") }
     var description by remember { mutableStateOf(project?.description ?: "") }
-    var workflowPath by remember { mutableStateOf(project?.workflowPath ?: ".mobileci/workflow.yml") }
     var gitBranch by remember { mutableStateOf(project?.gitBranch ?: "main") }
     var autoBuild by remember { mutableStateOf(project?.autoBuild ?: false) }
 
+    var workflowPath by remember {
+        mutableStateOf(project?.workflowPath ?: ".mobileci/workflow.yml")
+    }
+
+    var location by remember {
+        mutableStateOf(
+            if (project == null) {
+                ProjectLocation.DOCUMENTS
+            } else {
+                ProjectLocation.CUSTOM
+            }
+        )
+    }
+
+    val path = if (location == ProjectLocation.CUSTOM) {
+        customPath
+    } else {
+        ProjectLocations.resolve(location, name)
+    }
+
     AlertDialog(
         onDismissRequest = onDismiss,
+        containerColor = CardBackground,
         title = {
             Text(
                 text = if (project == null) "Add Project" else "Edit Project",
@@ -333,32 +355,86 @@ fun AddEditProjectDialog(
                 modifier = Modifier.verticalScroll(rememberScrollState()),
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
-                MobileCITextField(value = name, onValueChange = { name = it }, label = "Project Name *")
-                MobileCITextField(value = path, onValueChange = { path = it }, label = "Project Path *", placeholder = "/storage/emulated/0/MyApp")
-                MobileCITextField(value = description, onValueChange = { description = it }, label = "Description")
-                MobileCITextField(value = workflowPath, onValueChange = { workflowPath = it }, label = "Workflow Path")
-                MobileCITextField(value = gitBranch, onValueChange = { gitBranch = it }, label = "Git Branch")
+                MobileCITextField(
+                    value = name,
+                    onValueChange = { name = it },
+                    label = "Project Name *"
+                )
+
+                if (project == null) {
+                    Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        ProjectLocation.values().forEach { option ->
+                            FilterChip(
+                                selected = location == option,
+                                onClick = { location = option },
+                                label = { Text(option.label) }
+                            )
+                        }
+                    }
+                }
+
+                if (location == ProjectLocation.CUSTOM) {
+                    MobileCITextField(
+                        value = customPath,
+                        onValueChange = { customPath = it },
+                        label = "Project Path *",
+                        placeholder = "/storage/emulated/0/MyApp"
+                    )
+                } else {
+                    Text(
+                        text = path,
+                        color = TextSecondary,
+                        style = MaterialTheme.typography.bodySmall
+                    )
+                }
+
+                MobileCITextField(
+                    value = description,
+                    onValueChange = { description = it },
+                    label = "Description"
+                )
+
+                MobileCITextField(
+                    value = workflowPath,
+                    onValueChange = { workflowPath = it },
+                    label = "Workflow Path"
+                )
+
+                MobileCITextField(
+                    value = gitBranch,
+                    onValueChange = { gitBranch = it },
+                    label = "Git Branch"
+                )
+
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.SpaceBetween
                 ) {
-                    Column {
-                        Text("Auto Build", color = TextPrimary, style = MaterialTheme.typography.bodyMedium)
-                        Text("Build on git commit", color = TextSecondary, style = MaterialTheme.typography.bodySmall)
-                    }
+                    Text(
+                        text = "Build on git commit",
+                        color = TextPrimary
+                    )
+
                     Switch(
                         checked = autoBuild,
-                        onCheckedChange = { autoBuild = it },
-                        colors = SwitchDefaults.colors(checkedThumbColor = Primary, checkedTrackColor = PrimaryVariant)
+                        onCheckedChange = { autoBuild = it }
                     )
                 }
             }
         },
         confirmButton = {
             Button(
-                onClick = { onConfirm(name, path, description, workflowPath, gitBranch, autoBuild) },
-                colors = ButtonDefaults.buttonColors(containerColor = Primary)
+                onClick = {
+                    onConfirm(
+                        name,
+                        path,
+                        description,
+                        workflowPath,
+                        gitBranch,
+                        autoBuild
+                    )
+                }
             ) {
                 Text(if (project == null) "Add" else "Save")
             }
@@ -367,8 +443,7 @@ fun AddEditProjectDialog(
             TextButton(onClick = onDismiss) {
                 Text("Cancel", color = TextSecondary)
             }
-        },
-        containerColor = CardBackground
+        }
     )
 }
 

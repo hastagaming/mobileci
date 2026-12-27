@@ -61,8 +61,13 @@ private fun RootfsForm(
     onSave: (RuntimeConfig) -> Unit
 ) {
     var enabled by remember { mutableStateOf(initial.enabled) }
-    var launcher by remember { mutableStateOf(initial.launcherPath) }
-    var rootfs by remember { mutableStateOf(initial.rootfsPath) }
+    var launcher by remember(initial.launcherPath) {
+        mutableStateOf(initial.launcherPath)
+    }
+
+    var rootfs by remember(initial.rootfsPath) {
+        mutableStateOf(initial.rootfsPath)
+    }
     var guestDir by remember { mutableStateOf(initial.guestWorkDir) }
     var template by remember { mutableStateOf(initial.template) }
 

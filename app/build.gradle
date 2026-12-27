@@ -69,6 +69,7 @@ android {
             excludes += [
                 '/META-INF/{AL2.0,LGPL2.1}',
                 '/META-INF/INDEX.LIST',
+                '/META-INF/versions/9/OSGI-INF/MANIFEST.MF',
                 '/META-INF/io.netty.versions.properties'
             ]
         }
@@ -120,4 +121,7 @@ dependencies {
 
     // Gson
     implementation libs.gson
+
+    implementation libs.commons.compress
+    implementation libs.xz
 }

@@ -7,6 +7,9 @@ import com.mobileci.data.entity.ProjectEntity
 import com.mobileci.data.repository.ProjectRepository
 import com.mobileci.data.repository.WorkflowRepository
 import com.mobileci.worker.BuildWorker
+import com.mobileci.project.ProjectLocations
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
@@ -64,24 +67,44 @@ class ProjectsViewModel @Inject constructor(
         gitBranch: String,
         autoBuild: Boolean
     ) {
-        if (name.isBlank() || path.isBlank()) {
+        if (ProjectLocations.sanitize(name).isEmpty() || path.isBlank()) {
             _uiState.update { it.copy(error = "Name and path are required") }
             return
         }
-        if (!File(path).exists()) {
-            _uiState.update { it.copy(error = "Path does not exist: $path") }
-            return
-        }
+
+        val workflow = workflowPath
+            .trim()
+            .ifBlank { ".mobileci/workflow.yml" }
+
         viewModelScope.launch {
-            val project = ProjectEntity(
-                name = name.trim(),
-                path = path.trim(),
-                description = description.trim(),
-                workflowPath = workflowPath.trim().ifBlank { ".mobileci/workflow.yml" },
-                gitBranch = gitBranch.trim().ifBlank { "main" },
-                autoBuild = autoBuild
+            val ready = withContext(Dispatchers.IO) {
+                runCatching {
+                    ProjectLocations.prepare(path.trim(), workflow)
+                }.getOrDefault(false)
+            }
+
+            if (!ready) {
+                _uiState.update {
+                    it.copy(
+                        showAddDialog = false,
+                        error = "Cannot create folder. Grant All files access in Settings."
+                    )
+                }
+
+                return@launch
+            }
+
+            projectRepository.addProject(
+                ProjectEntity(
+                    name = name.trim(),
+                    path = path.trim(),
+                    description = description.trim(),
+                    workflowPath = workflow,
+                    gitBranch = gitBranch.trim().ifBlank { "main" },
+                    autoBuild = autoBuild
+                )
             )
-            projectRepository.addProject(project)
+
             _uiState.update { it.copy(showAddDialog = false, error = null) }
         }
     }

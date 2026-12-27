@@ -79,6 +79,9 @@ datastore-preferences = { group = "androidx.datastore", name = "datastore-prefer
 # Gson
 gson = { group = "com.google.code.gson", name = "gson", version = "2.10.1" }
 
+commons-compress = { group = "org.apache.commons", name = "commons-compress", version = "1.27.1" }
+xz = { group = "org.tukaani", name = "xz", version = "1.10" }
+
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }
 kotlin-android = { id = "org.jetbrains.kotlin.android", version.ref = "kotlin" }

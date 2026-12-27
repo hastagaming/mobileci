@@ -142,6 +142,12 @@ fun SettingsScreen(
                 )
             }
 
+            RootfsImportCard()
+
+            RootfsSettingsCard(
+                onMessage = { viewModel.postMessage(it) }
+            )
+
             SettingsCard(title = "Build Caches") {
                 Text(
                     text = "Total: ${uiState.totalSize}",

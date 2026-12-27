@@ -63,6 +63,12 @@ class MainActivity : ComponentActivity() {
             }
         }
 
+        if (Build.VERSION.SDK_INT <= Build.VERSION_CODES.Q) {
+            permissionsToRequest.add(
+                Manifest.permission.WRITE_EXTERNAL_STORAGE
+            )
+        }
+
         if (permissionsToRequest.isNotEmpty()) {
             requestPermissionLauncher.launch(permissionsToRequest.toTypedArray())
         }
